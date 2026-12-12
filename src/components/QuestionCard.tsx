@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { sourceLinkText } from "../source";
 import type { Question } from "../types";
 
 interface Props {
@@ -75,7 +76,7 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
             <p className="explanation">{question.explanation}</p>
             <p className="source">
               <a href={question.source} target="_blank" rel="noreferrer">
-                Further reading: You Don&apos;t Know JS Yet<span className="visually-hidden"> (opens in a new tab)</span>
+                {sourceLinkText(question.source)}<span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             </p>
           </div>

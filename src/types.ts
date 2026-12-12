@@ -5,7 +5,7 @@ export interface Question {
   options: string[];
   answerIndex: number;
   explanation: string;
-  /** "Further reading" link (chapter of You Don't Know JS Yet). */
+  /** "Further reading" link (a You Don't Know JS Yet chapter or an MDN page); see sourceLinkText. */
   source: string;
 }
 

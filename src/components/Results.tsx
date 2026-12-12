@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { missed, score } from "../quiz";
+import { sourceLinkText } from "../source";
 import type { Deck, Question } from "../types";
 
 interface Props {
@@ -58,7 +59,7 @@ export function Results({ deck, questions, answers, best, isNewBest, onRestart, 
                 <p className="review-right">Correct: {question.options[question.answerIndex]}</p>
                 <p className="explanation">{question.explanation}</p>
                 <a className="source" href={question.source} target="_blank" rel="noreferrer">
-                  Further reading<span className="visually-hidden"> (opens in a new tab)</span>
+                  {sourceLinkText(question.source)}<span className="visually-hidden"> (opens in a new tab)</span>
                 </a>
               </li>
             ))}
