@@ -22,12 +22,7 @@
       "id": "oc-2",
       "prompt": "What does this log?",
       "code": "const user = {};\nconsole.log(user.profile?.theme ?? 'default');",
-      "options": [
-        "undefined",
-        "\"default\"",
-        "null",
-        "TypeError"
-      ],
+      "options": ["undefined", "\"default\"", "null", "TypeError"],
       "answerIndex": 1,
       "explanation": "?. stops and returns undefined when the value before it is null or undefined instead of throwing, and ?? then supplies the fallback. (|| would also replace other falsy values like 0 or \"\".)",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/objects-classes/ch1.md"
@@ -36,12 +31,7 @@
       "id": "oc-3",
       "prompt": "What does this log?",
       "code": "// non-strict script\nvar person = {\n  name: 'Ali',\n  getName() { return this.name; }\n};\nvar fn = person.getName;\nconsole.log(fn());",
-      "options": [
-        "\"Ali\"",
-        "undefined",
-        "TypeError",
-        "\"\""
-      ],
+      "options": ["\"Ali\"", "undefined", "TypeError", "\"\""],
       "answerIndex": 1,
       "explanation": "Pulling a method off its object loses the call-site context: fn() is a plain call with no object before the dot. In a non-strict script this then defaults to the global object, which has no name property, so the result is undefined; in strict mode (modules, classes) this is undefined and this.name throws a TypeError. Keep the binding with person.getName.bind(person) or call it as person.getName().",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/objects-classes/ch4.md"
@@ -50,12 +40,7 @@
       "id": "oc-4",
       "prompt": "What does this log?",
       "code": "const team = {\n  lead: 'Ali',\n  run() {\n    return [1].map(() => this.lead)[0];\n  }\n};\nconsole.log(team.run());",
-      "options": [
-        "\"Ali\"",
-        "undefined",
-        "TypeError",
-        "\"Sam\""
-      ],
+      "options": ["\"Ali\"", "undefined", "TypeError", "\"Sam\""],
       "answerIndex": 0,
       "explanation": "Arrow functions don't have their own this; they use the this of the surrounding scope. Inside the regular method run, this is the team object, so the arrow callback sees team.lead.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/objects-classes/ch4.md"
@@ -77,12 +62,7 @@
       "id": "oc-6",
       "prompt": "What does this log?",
       "code": "const animal = { sound: 'generic sound' };\nconst cat = Object.create(animal);\nconsole.log(cat.sound, Object.hasOwn(cat, 'sound'));",
-      "options": [
-        "\"meow\" true",
-        "\"generic sound\" false",
-        "undefined false",
-        "TypeError"
-      ],
+      "options": ["\"meow\" true", "\"generic sound\" false", "undefined false", "TypeError"],
       "answerIndex": 1,
       "explanation": "cat has no own sound property, so the lookup follows the [[Prototype]] chain to animal. hasOwn checks only the object itself, so it is false.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/objects-classes/ch2.md"
@@ -105,12 +85,7 @@
       "id": "oc-8",
       "prompt": "What does typeof report for a class?",
       "code": "class Point {}\ntypeof Point;",
-      "options": [
-        "\"class\"",
-        "\"object\"",
-        "\"function\"",
-        "\"constructor\""
-      ],
+      "options": ["\"class\"", "\"object\"", "\"function\"", "\"constructor\""],
       "answerIndex": 2,
       "explanation": "class is syntax on top of JavaScript's prototype system: a class is a special kind of function (one that must be called with new), and its methods live on Class.prototype.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/objects-classes/ch3.md"
@@ -147,12 +122,7 @@
       "id": "oc-11",
       "prompt": "What does this log?",
       "code": "class Wallet {\n  #count = 0;\n  add() { return ++this.#count; }\n}\nconst w = new Wallet();\nconsole.log(w.add(), w['#count']);",
-      "options": [
-        "0 undefined",
-        "1 undefined",
-        "1 1",
-        "SyntaxError"
-      ],
+      "options": ["0 undefined", "1 undefined", "1 1", "SyntaxError"],
       "answerIndex": 1,
       "explanation": "#count is a true private field: only code inside the class body can access it. From outside, w['#count'] is just an unrelated normal property name that doesn't exist (and w.#count would be a SyntaxError).",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/objects-classes/ch3.md"
@@ -161,12 +131,7 @@
       "id": "oc-12",
       "prompt": "What does this log?",
       "code": "class Counter {\n  static created = 0;\n  constructor() { Counter.created++; }\n}\nnew Counter(); new Counter();\nconsole.log(Counter.created);",
-      "options": [
-        "2",
-        "undefined",
-        "TypeError",
-        "1"
-      ],
+      "options": ["2", "undefined", "TypeError", "1"],
       "answerIndex": 0,
       "explanation": "Static members belong to the class itself, not to instances. Counter.created is read on the class; instances would get undefined for created.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/objects-classes/ch3.md"

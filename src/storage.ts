@@ -33,18 +33,19 @@ export function recordScore(
   return true;
 }
 
-
 export const IN_PROGRESS_KEY = "quiz-app:in-progress:v1";
 
-const questionSchema = z.object({
-  id: z.string().min(1),
-  prompt: z.string().min(1),
-  code: z.string().optional(),
-  options: z.array(z.string().min(1)).min(2),
-  answerIndex: z.number().int().min(0),
-  explanation: z.string(),
-  source: z.string().url(),
-}).refine((q) => q.answerIndex < q.options.length, "answerIndex out of range");
+const questionSchema = z
+  .object({
+    id: z.string().min(1),
+    prompt: z.string().min(1),
+    code: z.string().optional(),
+    options: z.array(z.string().min(1)).min(2),
+    answerIndex: z.number().int().min(0),
+    explanation: z.string(),
+    source: z.string().url(),
+  })
+  .refine((q) => q.answerIndex < q.options.length, "answerIndex out of range");
 
 export const inProgressSchema = z
   .object({
@@ -57,15 +58,21 @@ export const inProgressSchema = z
   })
   .refine((run) => run.answers.length === run.questions.length, "answers length")
   .refine((run) => run.index < run.questions.length, "index out of range")
-  .refine((run) => run.answers.every((answer, i) => {
-    if (answer === null) return true;
-    const q = run.questions[i];
-    return q !== undefined && answer >= 0 && answer < q.options.length;
-  }), "answer out of range");
+  .refine(
+    (run) =>
+      run.answers.every((answer, i) => {
+        if (answer === null) return true;
+        const q = run.questions[i];
+        return q !== undefined && answer >= 0 && answer < q.options.length;
+      }),
+    "answer out of range",
+  );
 
 export type InProgressRun = z.infer<typeof inProgressSchema>;
 
-export function loadInProgress(storage: Storage | undefined = globalThis.localStorage): InProgressRun | null {
+export function loadInProgress(
+  storage: Storage | undefined = globalThis.localStorage,
+): InProgressRun | null {
   try {
     const raw = storage?.getItem(IN_PROGRESS_KEY);
     if (!raw) return null;
@@ -76,7 +83,10 @@ export function loadInProgress(storage: Storage | undefined = globalThis.localSt
   }
 }
 
-export function saveInProgress(run: InProgressRun, storage: Storage | undefined = globalThis.localStorage): void {
+export function saveInProgress(
+  run: InProgressRun,
+  storage: Storage | undefined = globalThis.localStorage,
+): void {
   const parsed = inProgressSchema.safeParse(run);
   if (!parsed.success) return;
   try {
@@ -119,7 +129,10 @@ function loadMissedStore(storage: Storage | undefined = globalThis.localStorage)
   }
 }
 
-function saveMissedStore(byDeck: MissedByDeck, storage: Storage | undefined = globalThis.localStorage): void {
+function saveMissedStore(
+  byDeck: MissedByDeck,
+  storage: Storage | undefined = globalThis.localStorage,
+): void {
   const parsed = missedStoreSchema.safeParse({ byDeck });
   if (!parsed.success) return;
   try {
@@ -136,7 +149,9 @@ export function loadMissedIds(
   return loadMissedStore(storage)[deckId] ?? [];
 }
 
-export function loadAllMissed(storage: Storage | undefined = globalThis.localStorage): MissedByDeck {
+export function loadAllMissed(
+  storage: Storage | undefined = globalThis.localStorage,
+): MissedByDeck {
   return loadMissedStore(storage);
 }
 
@@ -163,4 +178,3 @@ export function recordRunMisses(
   saveMissedStore(byDeck, storage);
   return byDeck[deckId];
 }
-

@@ -33,12 +33,7 @@
     {
       "id": "scope-3",
       "prompt": "During which step is a string of source characters split into meaningful chunks such as keywords, identifiers and operators?",
-      "options": [
-        "Code generation",
-        "Parsing",
-        "Execution",
-        "Tokenizing/lexing"
-      ],
+      "options": ["Code generation", "Parsing", "Execution", "Tokenizing/lexing"],
       "answerIndex": 3,
       "explanation": "Splitting raw characters into tokens like let, x, = and 2 is the job of the tokenizer/lexer. Parsing only starts once those tokens exist.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/scope-closures/ch1.md"
@@ -139,12 +134,7 @@
     {
       "id": "scope-11",
       "prompt": "If reading a variable fails because it isn't declared in any reachable scope, which error is thrown?",
-      "options": [
-        "ReferenceError",
-        "SyntaxError",
-        "EvalError",
-        "TypeError"
-      ],
+      "options": ["ReferenceError", "SyntaxError", "EvalError", "TypeError"],
       "answerIndex": 0,
       "explanation": "Reading an undeclared name throws ReferenceError (e.g. \"x is not defined\"). A TypeError is different: the variable was found, but you did something impossible with its value, such as calling undefined as a function.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/scope-closures/ch1.md"

@@ -45,12 +45,7 @@ describe("theme contrast", () => {
     THEME_NAMES.flatMap((theme) =>
       textPairs
         .filter((pair) => !(theme === "graphite" && pair[0] === "bg" && pair[1] === "border"))
-        .map(
-          (pair): [ThemeName, keyof ThemeTokens, keyof ThemeTokens, number] => [
-            theme,
-            ...pair,
-          ],
-        ),
+        .map((pair): [ThemeName, keyof ThemeTokens, keyof ThemeTokens, number] => [theme, ...pair]),
     ),
   )("%s %s against %s is at least %s:1", (theme, a, b, min) => {
     const tokens = THEMES[theme];
@@ -89,7 +84,10 @@ describe("theme preference", () => {
     expect(localStorage.getItem(THEME_KEY)).toBe("graphite");
     await user.click(screen.getByRole("button", { name: "Midnight" }));
     expect(document.documentElement.dataset.theme).toBe("midnight");
-    expect(screen.getByRole("button", { name: "Midnight" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Midnight" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 });
 
@@ -112,17 +110,16 @@ describe("motion toggle", () => {
 
   it("forces static and disables the control when reduced motion is on", () => {
     const original = window.matchMedia;
-    window.matchMedia = ((query: string) =>
-      ({
-        matches: query.includes("prefers-reduced-motion"),
-        media: query,
-        onchange: null,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        dispatchEvent: () => false,
-      })) as typeof window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
     localStorage.setItem(MOTION_KEY, "animated");
     render(<MotionToggle />);
     const toggle = screen.getByRole("button", {

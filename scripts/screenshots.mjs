@@ -48,7 +48,10 @@ for (const [theme, colorScheme] of [
   await picker.context.close();
 
   const question = await openPage({ theme, colorScheme });
-  await question.page.getByRole("button", { name: /Get Started/ }).first().click();
+  await question.page
+    .getByRole("button", { name: /Get Started/ })
+    .first()
+    .click();
   await question.page.getByText("Which statement about JavaScript and Java is true?").waitFor();
   if (await shot(question.page, `question-${theme}-1280.png`)) overflows.push(`question-${theme}`);
   await question.context.close();

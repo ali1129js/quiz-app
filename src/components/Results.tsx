@@ -14,7 +14,16 @@ interface Props {
   onChooseDeck: () => void;
 }
 
-export function Results({ deck, questions, answers, best, isNewBest, onRestart, onPracticeMissed, onChooseDeck }: Props) {
+export function Results({
+  deck,
+  questions,
+  answers,
+  best,
+  isNewBest,
+  onRestart,
+  onPracticeMissed,
+  onChooseDeck,
+}: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
 
@@ -55,11 +64,14 @@ export function Results({ deck, questions, answers, best, isNewBest, onRestart, 
                     <code>{question.code}</code>
                   </pre>
                 )}
-                <p className="review-wrong">Your answer: {answer === null ? "—" : question.options[answer]}</p>
+                <p className="review-wrong">
+                  Your answer: {answer === null ? "—" : question.options[answer]}
+                </p>
                 <p className="review-right">Correct: {question.options[question.answerIndex]}</p>
                 <p className="explanation">{question.explanation}</p>
                 <a className="source" href={question.source} target="_blank" rel="noreferrer">
-                  {sourceLinkText(question.source)}<span className="visually-hidden"> (opens in a new tab)</span>
+                  {sourceLinkText(question.source)}
+                  <span className="visually-hidden"> (opens in a new tab)</span>
                 </a>
               </li>
             ))}
@@ -73,7 +85,11 @@ export function Results({ deck, questions, answers, best, isNewBest, onRestart, 
             Practice missed
           </button>
         ) : null}
-        <button type="button" className={wrong.length > 0 && onPracticeMissed ? "btn" : "btn primary"} onClick={onRestart}>
+        <button
+          type="button"
+          className={wrong.length > 0 && onPracticeMissed ? "btn" : "btn primary"}
+          onClick={onRestart}
+        >
           Restart deck
         </button>
         <button type="button" className="btn" onClick={onChooseDeck}>

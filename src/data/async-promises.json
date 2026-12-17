@@ -43,12 +43,7 @@
       "id": "async-4",
       "prompt": "If load is an async function that returns 42, what is the value of result after this line finishes?",
       "code": "const result = await load();",
-      "options": [
-        "a Promise that is still pending",
-        "42",
-        "Promise { 42 }",
-        "undefined"
-      ],
+      "options": ["a Promise that is still pending", "42", "Promise { 42 }", "undefined"],
       "answerIndex": 1,
       "explanation": "await pauses the surrounding async function until the promise settles, then unwraps the fulfillment value. So result is 42, not a Promise object. If the promise rejected, await would throw and you could catch it with try/catch.",
       "source": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await"

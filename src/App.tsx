@@ -1,6 +1,14 @@
 import { useEffect, useReducer, useState } from "react";
 import { DECKS, getDeck } from "./decks";
-import { initialState, isCorrect, missed, questionsByIds, quizReducer, score, shuffleQuestions } from "./quiz";
+import {
+  initialState,
+  isCorrect,
+  missed,
+  questionsByIds,
+  quizReducer,
+  score,
+  shuffleQuestions,
+} from "./quiz";
 import {
   clearInProgress,
   loadAllMissed,
@@ -21,7 +29,6 @@ import { ProgressBar } from "./components/ProgressBar";
 import { Results } from "./components/Results";
 import { MotionToggle } from "./components/MotionToggle";
 import { ThemeToggle } from "./components/ThemeToggle";
-
 
 function toQuestion(question: InProgressRun["questions"][number]): Question {
   const next: Question = {
@@ -72,7 +79,13 @@ export default function App() {
     const source = practice ? questionsByIds(deck, loadMissedIds(deckId)) : deck.questions;
     if (source.length === 0) return;
     setNewBest(false);
-    dispatch({ type: "start", deckId, shuffled, practice, questions: prepare({ ...deck, questions: source }, shuffled) });
+    dispatch({
+      type: "start",
+      deckId,
+      shuffled,
+      practice,
+      questions: prepare({ ...deck, questions: source }, shuffled),
+    });
   };
 
   const quit = () => {
@@ -85,11 +98,17 @@ export default function App() {
     if (state.status !== "playing") return;
     if (state.index === state.questions.length - 1 && state.answers[state.index] !== null) {
       const wrongIds = missed(state.questions, state.answers).map((m) => m.question.id);
-      const rightIds = state.questions.filter((q, i) => isCorrect(q, state.answers[i] ?? null)).map((q) => q.id);
+      const rightIds = state.questions
+        .filter((q, i) => isCorrect(q, state.answers[i] ?? null))
+        .map((q) => q.id);
       recordRunMisses(state.deckId, wrongIds, rightIds);
       setMissedByDeck(loadAllMissed());
       if (!state.practice) {
-        const isBest = recordScore(state.deckId, score(state.questions, state.answers), state.questions.length);
+        const isBest = recordScore(
+          state.deckId,
+          score(state.questions, state.answers),
+          state.questions.length,
+        );
         setNewBest(isBest);
         setBest(loadBestScores());
       } else {
@@ -109,7 +128,12 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1>
-          <button type="button" className="brand" onClick={quit} aria-label="JS Quiz – back to deck selection">
+          <button
+            type="button"
+            className="brand"
+            onClick={quit}
+            aria-label="JS Quiz – back to deck selection"
+          >
             <span aria-hidden="true">{"{ }"}</span> JS Quiz
           </button>
         </h1>

@@ -47,12 +47,7 @@
       "id": "gs-4",
       "prompt": "What does this log?",
       "code": "const name = 'Ali';\nconsole.log('Hi, ${name}');",
-      "options": [
-        "Hi, undefined",
-        "Hi, Ali",
-        "Hi, ${name}",
-        "SyntaxError"
-      ],
+      "options": ["Hi, undefined", "Hi, Ali", "Hi, ${name}", "SyntaxError"],
       "answerIndex": 2,
       "explanation": "Only backtick strings (template literals) interpolate ${…}. With single or double quotes the characters are kept literally.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/get-started/ch2.md"
@@ -74,12 +69,7 @@
     {
       "id": "gs-6",
       "prompt": "Which of these values is falsy?",
-      "options": [
-        "\"0\"",
-        "[]",
-        "0n",
-        "{}"
-      ],
+      "options": ["\"0\"", "[]", "0n", "{}"],
       "answerIndex": 2,
       "explanation": "The falsy values are false, 0, -0, 0n, \"\", null, undefined and NaN (plus the legacy document.all). The string \"0\" and every object, including empty arrays and empty objects, are truthy.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/get-started/ch2.md"
@@ -88,12 +78,7 @@
       "id": "gs-7",
       "prompt": "What does this log?",
       "code": "const a = { n: 1 };\nconst b = a;\nb.n = 2;\nlet x = 1;\nlet y = x;\ny = 2;\nconsole.log(a.n, x);",
-      "options": [
-        "1 1",
-        "2 1",
-        "1 2",
-        "2 2"
-      ],
+      "options": ["1 1", "2 1", "1 2", "2 2"],
       "answerIndex": 1,
       "explanation": "Objects are shared by reference: b and a point to the same object, so a.n becomes 2. Primitives are copied by value: y got its own copy of 1, so changing it doesn't touch x.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/get-started/ch2.md"
@@ -102,12 +87,7 @@
       "id": "gs-8",
       "prompt": "What does this log?",
       "code": "console.log([1, 2] === [1, 2]);",
-      "options": [
-        "true",
-        "false",
-        "undefined",
-        "TypeError"
-      ],
+      "options": ["true", "false", "undefined", "TypeError"],
       "answerIndex": 1,
       "explanation": "=== on objects compares identity, not contents. The two literals create two separate arrays, so the comparison is false even though they look the same. Compare contents yourself (or with a helper) when you need structural equality.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/get-started/ch2.md"
@@ -129,12 +109,7 @@
       "id": "gs-10",
       "prompt": "What does this log?",
       "code": "for (const v of [1, 2, 3]) console.log(v);",
-      "options": [
-        "0 1 2",
-        "1 2 3",
-        "3 3 3",
-        "undefined"
-      ],
+      "options": ["0 1 2", "1 2 3", "3 3 3", "undefined"],
       "answerIndex": 1,
       "explanation": "for…of iterates over the values produced by an iterable — here the array elements 1, 2, 3. for…in would instead give the keys \"0\", \"1\", \"2\".",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/get-started/ch3.md"
@@ -157,12 +132,7 @@
       "id": "gs-12",
       "prompt": "What does this log?",
       "code": "const ali = { name: 'Ali', greet() { return 'Hi from ' + this.name; } };\nconst sam = { name: 'Sam', greet: ali.greet };\nconsole.log(sam.greet());",
-      "options": [
-        "\"Hi from Ali\"",
-        "\"Hi from undefined\"",
-        "\"Hi from Sam\"",
-        "TypeError"
-      ],
+      "options": ["\"Hi from Ali\"", "\"Hi from undefined\"", "\"Hi from Sam\"", "TypeError"],
       "answerIndex": 2,
       "explanation": "this is not fixed when a function is written; it depends on how the function is called. Called as sam.greet(), this is sam, even though greet was originally defined in ali's object literal.",
       "source": "https://github.com/getify/You-Dont-Know-JS/blob/2nd-ed/get-started/ch3.md"

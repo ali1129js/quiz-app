@@ -43,7 +43,14 @@ describe.each([
   it("is the same on the question card and in the results review", () => {
     const q = question(source);
     const { unmount } = render(
-      <QuestionCard question={q} number={1} selected={0} isLast={false} onAnswer={() => undefined} onNext={() => undefined} />,
+      <QuestionCard
+        question={q}
+        number={1}
+        selected={0}
+        isLast={false}
+        onAnswer={() => undefined}
+        onNext={() => undefined}
+      />,
     );
     const cardLink = screen.getByRole("link", { name: text + "(opens in a new tab)" });
     expect(cardLink).toHaveAttribute("href", source);

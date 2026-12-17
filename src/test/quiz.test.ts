@@ -1,13 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { initialState, missed, questionsByIds, quizReducer, score, shuffle, shuffleQuestions, type QuizState } from "../quiz";
+import {
+  initialState,
+  missed,
+  questionsByIds,
+  quizReducer,
+  score,
+  shuffle,
+  shuffleQuestions,
+  type QuizState,
+} from "../quiz";
 import type { Deck, Question } from "../types";
 
 const qs: Question[] = [
-  { id: "a", prompt: "A?", options: ["x", "y", "z"], answerIndex: 1, explanation: "y", source: "https://x" },
-  { id: "b", prompt: "B?", options: ["p", "q"], answerIndex: 0, explanation: "p", source: "https://x" },
+  {
+    id: "a",
+    prompt: "A?",
+    options: ["x", "y", "z"],
+    answerIndex: 1,
+    explanation: "y",
+    source: "https://x",
+  },
+  {
+    id: "b",
+    prompt: "B?",
+    options: ["p", "q"],
+    answerIndex: 0,
+    explanation: "p",
+    source: "https://x",
+  },
 ];
 
-const started = (): QuizState => quizReducer(initialState, { type: "start", deckId: "d", questions: qs, shuffled: false });
+const started = (): QuizState =>
+  quizReducer(initialState, { type: "start", deckId: "d", questions: qs, shuffled: false });
 
 describe("quizReducer", () => {
   it("starts a deck with empty answers", () => {
@@ -68,7 +92,7 @@ describe("shuffle", () => {
 
   it("keeps answerIndex pointing at the same option text", () => {
     let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (const q of shuffleQuestions(qs, rnd)) {
       const orig = qs.find((o) => o.id === q.id)!;
       expect(q.options[q.answerIndex]).toBe(orig.options[orig.answerIndex]);
@@ -76,7 +100,6 @@ describe("shuffle", () => {
     }
   });
 });
-
 
 describe("resume", () => {
   it("restores an in-progress run and ignores a finished-shaped payload", () => {
@@ -89,7 +112,13 @@ describe("resume", () => {
       index: 1,
       answers,
     });
-    expect(resumed).toMatchObject({ status: "playing", deckId: "d", shuffled: true, index: 1, answers });
+    expect(resumed).toMatchObject({
+      status: "playing",
+      deckId: "d",
+      shuffled: true,
+      index: 1,
+      answers,
+    });
 
     expect(
       quizReducer(initialState, {
@@ -124,10 +153,22 @@ describe("questionsByIds", () => {
 
 describe("practice start", () => {
   it("ignores an empty question list and flags a practice run", () => {
-    expect(quizReducer(initialState, { type: "start", deckId: "d", questions: [], shuffled: false, practice: true })).toEqual(
-      initialState,
-    );
-    const s = quizReducer(initialState, { type: "start", deckId: "d", questions: [qs[0]!], shuffled: false, practice: true });
+    expect(
+      quizReducer(initialState, {
+        type: "start",
+        deckId: "d",
+        questions: [],
+        shuffled: false,
+        practice: true,
+      }),
+    ).toEqual(initialState);
+    const s = quizReducer(initialState, {
+      type: "start",
+      deckId: "d",
+      questions: [qs[0]!],
+      shuffled: false,
+      practice: true,
+    });
     expect(s).toMatchObject({ status: "playing", practice: true, questions: [qs[0]] });
   });
 });

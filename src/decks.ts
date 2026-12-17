@@ -29,8 +29,7 @@ function isQuestion(value: unknown): value is Question {
 }
 
 export function parseDeck(raw: unknown): Deck {
-  if (typeof raw !== "object" || raw === null)
-    throw new Error("Deck must be an object");
+  if (typeof raw !== "object" || raw === null) throw new Error("Deck must be an object");
   const d = raw as Record<string, unknown>;
   if (
     typeof d.id !== "string" ||
@@ -44,8 +43,7 @@ export function parseDeck(raw: unknown): Deck {
     throw new Error(`Deck ${d.id} has no questions`);
   }
   d.questions.forEach((q, i) => {
-    if (!isQuestion(q))
-      throw new Error(`Deck ${String(d.id)}: invalid question at index ${i}`);
+    if (!isQuestion(q)) throw new Error(`Deck ${String(d.id)}: invalid question at index ${i}`);
   });
   return d as unknown as Deck;
 }
@@ -62,9 +60,7 @@ export const DECKS: readonly Deck[] = [
 ].map(parseDeck);
 
 /** Decks grouped by book, in display order. */
-export function groupDecks(
-  decks: readonly Deck[],
-): { book: string; decks: Deck[] }[] {
+export function groupDecks(decks: readonly Deck[]): { book: string; decks: Deck[] }[] {
   const groups: { book: string; decks: Deck[] }[] = [];
   for (const deck of decks) {
     const g = groups.find((x) => x.book === deck.book);

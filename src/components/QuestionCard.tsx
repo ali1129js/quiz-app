@@ -60,7 +60,9 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
                 </span>
                 <span className="option-text">{option}</span>
                 {answered && isAnswer && <span className="visually-hidden"> (correct answer)</span>}
-                {answered && isSelected && !isAnswer && <span className="visually-hidden"> (your answer)</span>}
+                {answered && isSelected && !isAnswer && (
+                  <span className="visually-hidden"> (your answer)</span>
+                )}
               </button>
             </li>
           );
@@ -71,12 +73,15 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
         {answered && (
           <div className={`feedback ${correct ? "feedback-correct" : "feedback-wrong"}`}>
             <p className="feedback-title">
-              {correct ? "✓ Correct!" : `✗ Not quite. The answer is ${LETTERS[question.answerIndex]}: ${question.options[question.answerIndex]}`}
+              {correct
+                ? "✓ Correct!"
+                : `✗ Not quite. The answer is ${LETTERS[question.answerIndex]}: ${question.options[question.answerIndex]}`}
             </p>
             <p className="explanation">{question.explanation}</p>
             <p className="source">
               <a href={question.source} target="_blank" rel="noreferrer">
-                {sourceLinkText(question.source)}<span className="visually-hidden"> (opens in a new tab)</span>
+                {sourceLinkText(question.source)}
+                <span className="visually-hidden"> (opens in a new tab)</span>
               </a>
             </p>
           </div>

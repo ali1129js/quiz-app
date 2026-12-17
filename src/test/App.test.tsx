@@ -21,7 +21,9 @@ describe("App", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: /Lexical Scope/ }));
     const q = lexical.questions[0]!;
-    expect(screen.getByRole("heading", { name: new RegExp(q.prompt.replace(/[?]/g, "\\?")) })).toHaveFocus();
+    expect(
+      screen.getByRole("heading", { name: new RegExp(q.prompt.replace(/[?]/g, "\\?")) }),
+    ).toHaveFocus();
     expect(screen.getByText("Question 1 of 9")).toBeInTheDocument();
 
     const wrongIndex = q.answerIndex === 0 ? 1 : 0;
@@ -49,7 +51,9 @@ describe("App", () => {
     }
 
     const total = basics.questions.length;
-    expect(screen.getByRole("heading", { name: `JS Basics: you scored ${total - 1} / ${total}` })).toHaveFocus();
+    expect(
+      screen.getByRole("heading", { name: `JS Basics: you scored ${total - 1} / ${total}` }),
+    ).toHaveFocus();
     expect(screen.getByText("Review missed questions (1)")).toBeInTheDocument();
     expect(screen.getByText(basics.questions[0]!.prompt)).toBeInTheDocument();
     expect(screen.getByText(/New personal best/)).toBeInTheDocument();
@@ -58,7 +62,9 @@ describe("App", () => {
     expect(screen.getByText(`Question 1 of ${total}`)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /back to deck selection/ }));
-    expect(screen.getByRole("button", { name: /JS Basics/ })).toHaveTextContent(`Best: ${total - 1}/${total}`);
+    expect(screen.getByRole("button", { name: /JS Basics/ })).toHaveTextContent(
+      `Best: ${total - 1}/${total}`,
+    );
     expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
     expect(loadInProgress()).toBeNull();
   });
@@ -76,7 +82,9 @@ describe("App", () => {
 
     render(<App />);
     expect(screen.getByRole("region", { name: "Unfinished quiz" })).toHaveTextContent(/JS Basics/);
-    expect(screen.getByRole("region", { name: "Unfinished quiz" })).toHaveTextContent(/question 2 of/);
+    expect(screen.getByRole("region", { name: "Unfinished quiz" })).toHaveTextContent(
+      /question 2 of/,
+    );
     await user.click(screen.getByRole("button", { name: "Resume" }));
     expect(screen.getByText(`Question 2 of ${basics.questions.length}`)).toBeInTheDocument();
 
@@ -99,13 +107,19 @@ describe("App", () => {
     }
 
     const total = basics.questions.length;
-    expect(screen.getByRole("heading", { name: `JS Basics: you scored ${total - 2} / ${total}` })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: `JS Basics: you scored ${total - 2} / ${total}` }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Review missed questions (2)")).toBeInTheDocument();
     expect(loadMissedIds("basics")).toEqual([basics.questions[0]!.id, basics.questions[1]!.id]);
 
     await user.click(screen.getByRole("button", { name: "Practice missed" }));
     expect(screen.getByText("Question 1 of 2")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: new RegExp(basics.questions[0]!.prompt.replace(/[?]/g, "\\?")) })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: new RegExp(basics.questions[0]!.prompt.replace(/[?]/g, "\\?")),
+      }),
+    ).toBeInTheDocument();
 
     // answer the first miss correctly, the second still wrong
     const firstQ = basics.questions[0]!;
@@ -116,7 +130,9 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: secondQ.options[wrong]! }));
     await user.click(screen.getByRole("button", { name: "See results" }));
 
-    expect(screen.getByRole("heading", { name: "JS Basics: you scored 1 / 2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "JS Basics: you scored 1 / 2" }),
+    ).toBeInTheDocument();
     expect(loadMissedIds("basics")).toEqual([secondQ.id]);
     expect(screen.queryByText(/New personal best/)).not.toBeInTheDocument();
 

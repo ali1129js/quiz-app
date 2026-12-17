@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { getDeck } from "../decks";
-import { clearInProgress, IN_PROGRESS_KEY, loadAllMissed, loadBestScores, loadInProgress, loadMissedIds, MISSED_KEY, recordRunMisses, recordScore, saveInProgress } from "../storage";
+import {
+  clearInProgress,
+  IN_PROGRESS_KEY,
+  loadAllMissed,
+  loadBestScores,
+  loadInProgress,
+  loadMissedIds,
+  MISSED_KEY,
+  recordRunMisses,
+  recordScore,
+  saveInProgress,
+} from "../storage";
 
 describe("best scores", () => {
   it("stores the best score per deck and only overwrites on improvement", () => {
@@ -9,7 +20,10 @@ describe("best scores", () => {
     expect(recordScore("basics", 2, 6)).toBe(false);
     expect(recordScore("scope", 1, 11)).toBe(true);
     expect(recordScore("basics", 5, 6)).toBe(true);
-    expect(loadBestScores()).toEqual({ basics: { score: 5, total: 6 }, scope: { score: 1, total: 11 } });
+    expect(loadBestScores()).toEqual({
+      basics: { score: 5, total: 6 },
+      scope: { score: 1, total: 11 },
+    });
   });
 
   it("survives corrupt storage", () => {
@@ -17,7 +31,6 @@ describe("best scores", () => {
     expect(loadBestScores()).toEqual({});
   });
 });
-
 
 describe("in-progress run", () => {
   const deck = getDeck("basics")!;
@@ -41,7 +54,10 @@ describe("in-progress run", () => {
     localStorage.setItem(IN_PROGRESS_KEY, JSON.stringify({ ...run, index: run.questions.length }));
     expect(loadInProgress()).toBeNull();
 
-    localStorage.setItem(IN_PROGRESS_KEY, JSON.stringify({ ...run, answers: run.answers.slice(1) }));
+    localStorage.setItem(
+      IN_PROGRESS_KEY,
+      JSON.stringify({ ...run, answers: run.answers.slice(1) }),
+    );
     expect(loadInProgress()).toBeNull();
 
     saveInProgress(run);

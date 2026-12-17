@@ -12,7 +12,10 @@ export function shuffle<T>(items: readonly T[], random: Random = Math.random): T
 }
 
 /** Shuffle question order and each question's options, remapping answerIndex. */
-export function shuffleQuestions(questions: readonly Question[], random: Random = Math.random): Question[] {
+export function shuffleQuestions(
+  questions: readonly Question[],
+  random: Random = Math.random,
+): Question[] {
   return shuffle(questions, random).map((q) => {
     const order = shuffle(
       q.options.map((_, i) => i),
@@ -83,7 +86,9 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
     case "next": {
       if (state.status !== "playing" || state.answers[state.index] === null) return state;
       const index = state.index + 1;
-      return index >= state.questions.length ? { ...state, status: "finished" } : { ...state, index };
+      return index >= state.questions.length
+        ? { ...state, status: "finished" }
+        : { ...state, index };
     }
     case "restart":
       if (state.status === "idle" || action.questions.length === 0) return state;
@@ -145,4 +150,3 @@ export function questionsByIds(deck: Deck, ids: readonly string[]): Question[] {
   }
   return out;
 }
-
