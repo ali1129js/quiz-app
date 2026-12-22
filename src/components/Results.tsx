@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { copyResultText, downloadResultMarkdown, formatResultText } from "../lib/resultText";
+import { downloadResultsCsv } from "../lib/resultsCsv";
 import { missed, score } from "../quiz";
 import { sourceLinkText } from "../source";
 import type { Deck, Question } from "../types";
@@ -108,6 +109,13 @@ export function Results({
           onClick={() => downloadResultMarkdown({ deck, questions, answers })}
         >
           Download .md
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => downloadResultsCsv({ deck, questions, answers })}
+        >
+          Download CSV
         </button>
         <button type="button" className="btn" onClick={() => window.print()}>
           Print
