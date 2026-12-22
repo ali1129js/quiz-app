@@ -11,6 +11,7 @@ import {
 } from "./quiz";
 import {
   clearInProgress,
+  importProgressBackup,
   loadAllMissed,
   loadBestScores,
   loadInProgress,
@@ -18,6 +19,7 @@ import {
   recordRunMisses,
   recordScore,
   saveInProgress,
+  serializeProgressBackup,
   type BestScores,
   type InProgressRun,
   type MissedByDeck,
@@ -88,6 +90,26 @@ export default function App() {
     });
   };
 
+  const handleExportBackup = () => {
+    const json = serializeProgressBackup();
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "quiz-app-progress-backup.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportBackup = (raw: string): { ok: true } | { ok: false; error: string } => {
+    const result = importProgressBackup(raw);
+    if (!result.ok) return result;
+    setBest(loadBestScores());
+    setMissedByDeck(loadAllMissed());
+    setResume(usableResume(loadInProgress()));
+    return { ok: true };
+  };
+
   const quit = () => {
     clearInProgress();
     setResume(null);
@@ -154,6 +176,8 @@ export default function App() {
             missedByDeck={missedByDeck}
             onStart={start}
             onPracticeMissed={(deckId, shuffled) => start(deckId, shuffled, true)}
+            onExportBackup={handleExportBackup}
+            onImportBackup={handleImportBackup}
             {...(resume && resumeDeck
               ? {
                   resume: {

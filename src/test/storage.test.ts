@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { getDeck } from "../decks";
 import {
+  BACKUP_VERSION,
   clearInProgress,
+  exportProgressBackup,
+  importProgressBackup,
   IN_PROGRESS_KEY,
   loadAllMissed,
   loadBestScores,
@@ -11,6 +14,7 @@ import {
   recordRunMisses,
   recordScore,
   saveInProgress,
+  serializeProgressBackup,
 } from "../storage";
 
 describe("best scores", () => {
@@ -88,5 +92,70 @@ describe("missed-question store", () => {
     expect(recordRunMisses("basics", [], ["a", "c"])).toEqual([]);
     expect(loadMissedIds("basics")).toEqual([]);
     expect(loadAllMissed()).toEqual({ scope: ["x"] });
+  });
+});
+
+describe("progress backup export and import (QUIZ-13)", () => {
+  const deck = getDeck("basics")!;
+  const run = {
+    deckId: deck.id,
+    shuffled: true,
+    practice: false,
+    questions: deck.questions,
+    index: 1,
+    answers: deck.questions.map((_, i) => (i === 0 ? 0 : null)),
+  };
+
+  it("round-trips best scores, missed questions, and in-progress run", () => {
+    localStorage.clear();
+    recordScore("basics", 4, 6);
+    recordRunMisses("basics", ["q-2", "q-5"], []);
+    saveInProgress(run);
+
+    const exported = exportProgressBackup();
+    expect(exported.version).toBe(BACKUP_VERSION);
+    const json = serializeProgressBackup();
+
+    localStorage.clear();
+    expect(loadBestScores()).toEqual({});
+    expect(loadAllMissed()).toEqual({});
+    expect(loadInProgress()).toBeNull();
+
+    const imported = importProgressBackup(json);
+    expect(imported.ok).toBe(true);
+    expect(loadBestScores()).toEqual({ basics: { score: 4, total: 6 } });
+    expect(loadAllMissed()).toEqual({ basics: ["q-2", "q-5"] });
+    expect(loadInProgress()).toEqual(run);
+  });
+
+  it("rejects bad JSON, invalid shapes, and future versions without wiping saved data", () => {
+    localStorage.clear();
+    recordScore("basics", 5, 6);
+    recordRunMisses("basics", ["q-1"], []);
+    saveInProgress(run);
+
+    const badJson = importProgressBackup("{broken");
+    expect(badJson.ok).toBe(false);
+
+    const futureVersion = importProgressBackup(
+      JSON.stringify({ version: 99, bestScores: {}, missedByDeck: {}, inProgress: null }),
+    );
+    expect(futureVersion.ok).toBe(false);
+    if (!futureVersion.ok) expect(futureVersion.error).toContain("99");
+
+    const badShape = importProgressBackup(
+      JSON.stringify({
+        version: 1,
+        bestScores: { basics: { score: 10, total: 6 } },
+        missedByDeck: {},
+        inProgress: null,
+      }),
+    );
+    expect(badShape.ok).toBe(false);
+
+    // Saved data must remain completely intact
+    expect(loadBestScores()).toEqual({ basics: { score: 5, total: 6 } });
+    expect(loadAllMissed()).toEqual({ basics: ["q-1"] });
+    expect(loadInProgress()).toEqual(run);
   });
 });

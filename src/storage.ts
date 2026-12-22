@@ -178,3 +178,95 @@ export function recordRunMisses(
   saveMissedStore(byDeck, storage);
   return byDeck[deckId];
 }
+
+export const BACKUP_VERSION = 1 as const;
+
+const bestScoreEntrySchema = z
+  .object({
+    score: z.number().int().min(0),
+    total: z.number().int().min(1),
+  })
+  .refine((entry) => entry.score <= entry.total, "score exceeds total");
+
+export const progressBackupSchema = z.object({
+  version: z.literal(BACKUP_VERSION),
+  exportedAt: z.string().min(1).optional(),
+  bestScores: z.record(z.string().min(1), bestScoreEntrySchema).default({}),
+  missedByDeck: z.record(z.string().min(1), z.array(z.string().min(1))).default({}),
+  inProgress: inProgressSchema.nullable().default(null),
+});
+
+export type ProgressBackup = z.infer<typeof progressBackupSchema>;
+
+export type ImportBackupResult = { ok: true; data: ProgressBackup } | { ok: false; error: string };
+
+export function exportProgressBackup(
+  storage: Storage | undefined = globalThis.localStorage,
+): ProgressBackup {
+  return {
+    version: BACKUP_VERSION,
+    exportedAt: new Date().toISOString(),
+    bestScores: loadBestScores(storage),
+    missedByDeck: loadAllMissed(storage),
+    inProgress: loadInProgress(storage),
+  };
+}
+
+export function serializeProgressBackup(
+  storage: Storage | undefined = globalThis.localStorage,
+): string {
+  return JSON.stringify(exportProgressBackup(storage), null, 2);
+}
+
+export function importProgressBackup(
+  raw: string,
+  storage: Storage | undefined = globalThis.localStorage,
+): ImportBackupResult {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: "Backup file is not valid JSON." };
+  }
+
+  if (typeof json === "object" && json !== null && "version" in json) {
+    const version = (json as { version: unknown }).version;
+    if (typeof version === "number" && version > BACKUP_VERSION) {
+      return {
+        ok: false,
+        error: `Backup version ${version} is newer than supported (v${BACKUP_VERSION}).`,
+      };
+    }
+  }
+
+  const parsed = progressBackupSchema.safeParse(json);
+  if (!parsed.success) {
+    return { ok: false, error: "Backup file format is invalid. Saved progress was not changed." };
+  }
+
+  const normalizedMissed: MissedByDeck = {};
+  for (const [deckId, ids] of Object.entries(parsed.data.missedByDeck)) {
+    const unique = [...new Set(ids)];
+    if (unique.length > 0) normalizedMissed[deckId] = unique;
+  }
+
+  try {
+    storage?.setItem(KEY, JSON.stringify(parsed.data.bestScores));
+  } catch {
+    // storage full or disabled: ignore
+  }
+  saveMissedStore(normalizedMissed, storage);
+  if (parsed.data.inProgress) {
+    saveInProgress(parsed.data.inProgress, storage);
+  } else {
+    clearInProgress(storage);
+  }
+
+  return {
+    ok: true,
+    data: {
+      ...parsed.data,
+      missedByDeck: normalizedMissed,
+    },
+  };
+}

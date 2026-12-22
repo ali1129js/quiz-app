@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Deck } from "../types";
 import type { BestScores, MissedByDeck } from "../storage";
 import { groupDecks } from "../decks";
@@ -17,6 +17,8 @@ interface Props {
   onResume?: () => void;
   onStart: (deckId: string, shuffled: boolean) => void;
   onPracticeMissed?: (deckId: string, shuffled: boolean) => void;
+  onExportBackup?: () => void;
+  onImportBackup?: (raw: string) => { ok: true } | { ok: false; error: string };
 }
 
 export function DeckPicker({
@@ -27,9 +29,35 @@ export function DeckPicker({
   onResume,
   onStart,
   onPracticeMissed,
+  onExportBackup,
+  onImportBackup,
 }: Props) {
   const [shuffled, setShuffled] = useState(false);
+  const [backupNotice, setBackupNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(
+    null,
+  );
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const shuffleId = useId();
+  const backupInputId = useId();
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !onImportBackup) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = onImportBackup(String(reader.result ?? ""));
+      if (result.ok) {
+        setBackupNotice({ kind: "ok", text: "Progress backup imported." });
+      } else {
+        setBackupNotice({ kind: "error", text: result.error });
+      }
+    };
+    reader.onerror = () => {
+      setBackupNotice({ kind: "error", text: "Could not read backup file." });
+    };
+    reader.readAsText(file);
+  };
 
   return (
     <section className="picker" aria-labelledby="picker-title">
@@ -98,6 +126,46 @@ export function DeckPicker({
           </section>
         ))}
       </div>
+      {onExportBackup || onImportBackup ? (
+        <section className="backup-panel" aria-label="Progress backup">
+          <h3 className="group-title">Backup progress</h3>
+          <p className="muted small">
+            Save or restore your best scores, missed questions, and unfinished quiz as JSON.
+          </p>
+          <div className="backup-actions">
+            {onExportBackup ? (
+              <button type="button" className="btn" onClick={onExportBackup}>
+                Export backup
+              </button>
+            ) : null}
+            {onImportBackup ? (
+              <>
+                <input
+                  ref={fileInputRef}
+                  id={backupInputId}
+                  type="file"
+                  accept="application/json,.json"
+                  className="sr-only"
+                  aria-label="Import progress backup JSON"
+                  onChange={handleFileChange}
+                />
+                <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
+                  Import backup
+                </button>
+              </>
+            ) : null}
+          </div>
+          {backupNotice ? (
+            <p
+              className={backupNotice.kind === "error" ? "backup-msg error" : "backup-msg"}
+              role={backupNotice.kind === "error" ? "alert" : "status"}
+            >
+              {backupNotice.text}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
       <p className="muted small">
         Topics follow Kyle Simpson&apos;s{" "}
         <a href="https://github.com/getify/You-Dont-Know-JS/tree/2nd-ed">
