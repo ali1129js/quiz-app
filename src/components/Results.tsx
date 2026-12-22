@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { copyResultText, downloadResultMarkdown, formatResultText } from "../lib/resultText";
 import { downloadResultsCsv } from "../lib/resultsCsv";
+import { computeResultStats } from "../lib/resultStats";
 import { missed, score } from "../quiz";
 import { sourceLinkText } from "../source";
 import type { Deck, Question } from "../types";
@@ -40,6 +41,7 @@ export function Results({
   const s = score(questions, answers);
   const pct = Math.round((s / total) * 100);
   const wrong = missed(questions, answers);
+  const stats = computeResultStats(questions, answers);
 
   return (
     <section className="card card-3d results" aria-labelledby="results-title">
@@ -49,6 +51,26 @@ export function Results({
       <p className="big-score" aria-hidden="true">
         {pct}%
       </p>
+      <dl className="results-stats" aria-label="Quiz summary stats">
+        <div>
+          <dt>Accuracy</dt>
+          <dd>{stats.accuracyPct}%</dd>
+        </div>
+        <div>
+          <dt>Score</dt>
+          <dd>
+            {stats.correct}/{stats.total}
+          </dd>
+        </div>
+        <div>
+          <dt>Best streak</dt>
+          <dd>{stats.longestStreak}</dd>
+        </div>
+        <div>
+          <dt>First missed</dt>
+          <dd>{stats.firstMissedIndex === null ? "None" : `Q${stats.firstMissedIndex}`}</dd>
+        </div>
+      </dl>
       {isNewBest ? (
         <p className="badge">🏆 New personal best!</p>
       ) : (
