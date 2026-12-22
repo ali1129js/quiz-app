@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { isEditableTarget, OPTION_LETTERS, resolveAnswerShortcut } from "../lib/questionShortcuts";
 import { sourceLinkText } from "../source";
 import type { Question } from "../types";
 
@@ -9,15 +10,6 @@ interface Props {
   isLast: boolean;
   onAnswer: (optionIndex: number) => void;
   onNext: () => void;
-}
-
-const LETTERS = "ABCDEFGH";
-
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  return target.isContentEditable;
 }
 
 export function QuestionCard({ question, number, selected, isLast, onAnswer, onNext }: Props) {
@@ -39,9 +31,9 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       if (isEditableTarget(event.target)) return;
 
-      if (!answered && event.key >= "1" && event.key <= "4") {
-        const index = Number(event.key) - 1;
-        if (index >= 0 && index < question.options.length) {
+      if (!answered) {
+        const index = resolveAnswerShortcut(event.key, question.options.length);
+        if (index !== null) {
           event.preventDefault();
           onAnswer(index);
         }
@@ -66,6 +58,7 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
   }, [answered, onAnswer, onNext, question.options.length]);
 
   const maxShortcut = Math.min(4, question.options.length);
+  const maxLetter = OPTION_LETTERS[maxShortcut - 1] ?? "D";
 
   return (
     <article className="card card-3d" aria-labelledby={`q-${question.id}`}>
@@ -96,7 +89,7 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
                 aria-pressed={isSelected}
               >
                 <span className="letter" aria-hidden="true">
-                  {LETTERS[i]}
+                  {OPTION_LETTERS[i]}
                 </span>
                 <span className="option-text">{option}</span>
                 {answered && isAnswer && <span className="visually-hidden"> (correct answer)</span>}
@@ -110,7 +103,8 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
       </ul>
 
       <p className="shortcut-hint small">
-        Keyboard: press 1–{maxShortcut} to answer, Enter for {isLast ? "results" : "next"}.
+        Keyboard: press 1–{maxShortcut} or A–{maxLetter} to answer, Enter for{" "}
+        {isLast ? "results" : "next"}.
       </p>
 
       <div role="status" aria-live="polite">
@@ -119,7 +113,7 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
             <p className="feedback-title">
               {correct
                 ? "✓ Correct!"
-                : `✗ Not quite. The answer is ${LETTERS[question.answerIndex]}: ${question.options[question.answerIndex]}`}
+                : `✗ Not quite. The answer is ${OPTION_LETTERS[question.answerIndex]}: ${question.options[question.answerIndex]}`}
             </p>
             <p className="explanation">{question.explanation}</p>
             <p className="source">
