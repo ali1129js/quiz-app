@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { copyResultText, formatResultText } from "../lib/resultText";
 import { missed, score } from "../quiz";
 import { sourceLinkText } from "../source";
 import type { Deck, Question } from "../types";
@@ -25,6 +26,13 @@ export function Results({
   onChooseDeck,
 }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
   useEffect(() => headingRef.current?.focus(), []);
 
   const total = questions.length;
@@ -80,6 +88,26 @@ export function Results({
       )}
 
       <div className="actions">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            void copyResultText(formatResultText({ deck, questions, answers })).then((ok) => {
+              if (!ok) return;
+              setCopied(true);
+              if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+              timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+            });
+          }}
+        >
+          {copied ? "Copied" : "Copy result"}
+        </button>
+        <button type="button" className="btn" onClick={() => window.print()}>
+          Print
+        </button>
+        <span className="visually-hidden" role="status" aria-live="polite">
+          {copied ? "Result copied to clipboard" : ""}
+        </span>
         {wrong.length > 0 && onPracticeMissed ? (
           <button type="button" className="btn primary" onClick={onPracticeMissed}>
             Practice missed

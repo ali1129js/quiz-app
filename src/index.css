@@ -683,3 +683,24 @@ body,
 .backup-msg.error {
   color: var(--danger, #c62828);
 }
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  header,
+  .actions,
+  .theme-controls,
+  .progress-bar {
+    display: none !important;
+  }
+  .card,
+  .card-3d,
+  .review-card {
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+}
