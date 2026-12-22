@@ -28,3 +28,21 @@ export function resolveAnswerShortcut(key: string, optionCount: number): number 
 
   return null;
 }
+
+export interface ShortcutHelpItem {
+  keys: string;
+  description: string;
+}
+
+export const SHORTCUT_HELP_ITEMS: readonly ShortcutHelpItem[] = [
+  { keys: "1–4 / A–D", description: "Choose an answer option" },
+  { keys: "Enter", description: "Go to next question or results" },
+  { keys: "?", description: "Open or close keyboard shortcuts" },
+  { keys: "Esc", description: "Close this dialog" },
+];
+
+export function resolveHelpShortcut(key: string, isOpen: boolean): "open" | "close" | null {
+  if (key === "Escape") return isOpen ? "close" : null;
+  if (key === "?") return isOpen ? "close" : "open";
+  return null;
+}
