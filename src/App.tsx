@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { DECKS, getDeck } from "./decks";
+import { readDeckIdFromSearch, syncDeckParam } from "./lib/deckUrl";
 import {
   initialState,
   isCorrect,
@@ -54,12 +55,31 @@ function usableResume(run: InProgressRun | null): InProgressRun | null {
   return run;
 }
 
+function initQuizState() {
+  if (usableResume(loadInProgress())) return initialState;
+  const deckId = readDeckIdFromSearch(window.location.search);
+  if (!deckId) return initialState;
+  const deck = getDeck(deckId);
+  if (!deck) return initialState;
+  return quizReducer(initialState, {
+    type: "start",
+    deckId: deck.id,
+    shuffled: false,
+    practice: false,
+    questions: deck.questions,
+  });
+}
+
 export default function App() {
-  const [state, dispatch] = useReducer(quizReducer, initialState);
+  const [state, dispatch] = useReducer(quizReducer, undefined, initQuizState);
   const [best, setBest] = useState<BestScores>(() => loadBestScores());
   const [newBest, setNewBest] = useState(false);
   const [resume, setResume] = useState<InProgressRun | null>(() => usableResume(loadInProgress()));
   const [missedByDeck, setMissedByDeck] = useState<MissedByDeck>(() => loadAllMissed());
+
+  useEffect(() => {
+    syncDeckParam(state.status === "idle" ? null : state.deckId);
+  }, [state]);
 
   useEffect(() => {
     if (state.status !== "playing") return;
