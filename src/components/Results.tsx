@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { copyResultText, formatResultText } from "../lib/resultText";
+import { copyResultText, downloadResultMarkdown, formatResultText } from "../lib/resultText";
 import { missed, score } from "../quiz";
 import { sourceLinkText } from "../source";
 import type { Deck, Question } from "../types";
@@ -101,6 +101,13 @@ export function Results({
           }}
         >
           {copied ? "Copied" : "Copy result"}
+        </button>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => downloadResultMarkdown({ deck, questions, answers })}
+        >
+          Download .md
         </button>
         <button type="button" className="btn" onClick={() => window.print()}>
           Print
