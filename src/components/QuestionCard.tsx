@@ -13,6 +13,13 @@ interface Props {
 
 const LETTERS = "ABCDEFGH";
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return target.isContentEditable;
+}
+
 export function QuestionCard({ question, number, selected, isLast, onAnswer, onNext }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -26,6 +33,39 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
   useEffect(() => {
     if (answered) nextRef.current?.focus();
   }, [answered]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isEditableTarget(event.target)) return;
+
+      if (!answered && event.key >= "1" && event.key <= "4") {
+        const index = Number(event.key) - 1;
+        if (index >= 0 && index < question.options.length) {
+          event.preventDefault();
+          onAnswer(index);
+        }
+        return;
+      }
+
+      if (answered && event.key === "Enter") {
+        const target = event.target;
+        if (
+          target instanceof HTMLElement &&
+          (target.tagName === "A" || (target.tagName === "BUTTON" && target !== nextRef.current))
+        ) {
+          return;
+        }
+        event.preventDefault();
+        onNext();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [answered, onAnswer, onNext, question.options.length]);
+
+  const maxShortcut = Math.min(4, question.options.length);
 
   return (
     <article className="card card-3d" aria-labelledby={`q-${question.id}`}>
@@ -68,6 +108,10 @@ export function QuestionCard({ question, number, selected, isLast, onAnswer, onN
           );
         })}
       </ul>
+
+      <p className="shortcut-hint small">
+        Keyboard: press 1–{maxShortcut} to answer, Enter for {isLast ? "results" : "next"}.
+      </p>
 
       <div role="status" aria-live="polite">
         {answered && (

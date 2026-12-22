@@ -644,3 +644,8 @@ body,
   margin: 0;
   flex: 1 1 16rem;
 }
+
+.shortcut-hint {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+}
