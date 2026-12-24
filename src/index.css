@@ -704,3 +704,21 @@ body,
     break-inside: avoid;
   }
 }
+
+/* QUIZ-22: expandable review of missed questions */
+.review-summary {
+  cursor: pointer;
+  margin: 1rem 0 0.5rem;
+}
+.review-summary h3 {
+  display: inline;
+}
+.review-summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media print {
+  .review-details > ol {
+    display: block;
+  }
+}

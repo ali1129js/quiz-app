@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { copyResultText, downloadResultMarkdown, formatResultText } from "../lib/resultText";
 import { downloadResultsCsv } from "../lib/resultsCsv";
+import { buildMissedReview, reviewSummaryLabel, yourAnswerLabel } from "../lib/missedQuestions";
 import { computeResultStats } from "../lib/resultStats";
-import { missed, score } from "../quiz";
+import { score } from "../quiz";
 import { sourceLinkText } from "../source";
 import type { Deck, Question } from "../types";
 
@@ -40,7 +41,7 @@ export function Results({
   const total = questions.length;
   const s = score(questions, answers);
   const pct = Math.round((s / total) * 100);
-  const wrong = missed(questions, answers);
+  const review = buildMissedReview(questions, answers);
   const stats = computeResultStats(questions, answers);
 
   return (
@@ -81,13 +82,15 @@ export function Results({
         )
       )}
 
-      {wrong.length === 0 ? (
+      {review.length === 0 ? (
         <p>Perfect run, no missed questions. 🎉</p>
       ) : (
-        <>
-          <h3>Review missed questions ({wrong.length})</h3>
+        <details className="review-details" open>
+          <summary className="review-summary">
+            <h3>{reviewSummaryLabel(review.length)}</h3>
+          </summary>
           <ol className="review">
-            {wrong.map(({ question, answer }) => (
+            {review.map(({ question, yourAnswer, correctAnswer }) => (
               <li key={question.id} className="review-card card-3d" tabIndex={0}>
                 <p className="review-prompt">{question.prompt}</p>
                 {question.code && (
@@ -96,9 +99,9 @@ export function Results({
                   </pre>
                 )}
                 <p className="review-wrong">
-                  Your answer: {answer === null ? "—" : question.options[answer]}
+                  Your answer: {yourAnswer === null ? "—" : yourAnswerLabel({ yourAnswer })}
                 </p>
-                <p className="review-right">Correct: {question.options[question.answerIndex]}</p>
+                <p className="review-right">Correct: {correctAnswer}</p>
                 <p className="explanation">{question.explanation}</p>
                 <a className="source" href={question.source} target="_blank" rel="noreferrer">
                   {sourceLinkText(question.source)}
@@ -107,7 +110,7 @@ export function Results({
               </li>
             ))}
           </ol>
-        </>
+        </details>
       )}
 
       <div className="actions">
@@ -145,14 +148,14 @@ export function Results({
         <span className="visually-hidden" role="status" aria-live="polite">
           {copied ? "Result copied to clipboard" : ""}
         </span>
-        {wrong.length > 0 && onPracticeMissed ? (
+        {review.length > 0 && onPracticeMissed ? (
           <button type="button" className="btn primary" onClick={onPracticeMissed}>
             Practice missed
           </button>
         ) : null}
         <button
           type="button"
-          className={wrong.length > 0 && onPracticeMissed ? "btn" : "btn primary"}
+          className={review.length > 0 && onPracticeMissed ? "btn" : "btn primary"}
           onClick={onRestart}
         >
           Restart deck
