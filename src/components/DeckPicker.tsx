@@ -3,7 +3,7 @@ import type { Deck } from "../types";
 import type { BestScores, MissedByDeck } from "../storage";
 import { groupDecks } from "../decks";
 import { computeDeckProgress, missedSavedLabel } from "../lib/deckProgress";
-import { deckSearchCountLabel, filterDecks } from "../lib/deckSearch";
+import { deckSearchCountLabel, filterDecks, filterDecksWithMissed } from "../lib/deckSearch";
 
 export interface ResumeOffer {
   deckTitle: string;
@@ -41,6 +41,7 @@ export function DeckPicker({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const [onlyMissed, setOnlyMissed] = useState(false);
 
   const clearSearch = () => {
     setQuery("");
@@ -48,10 +49,16 @@ export function DeckPicker({
   };
   const shuffleId = useId();
   const searchId = useId();
+  const onlyMissedId = useId();
   const backupInputId = useId();
   const progress = computeDeckProgress(decks, best, missedByDeck);
-  const visibleDecks = useMemo(() => filterDecks(decks, query), [decks, query]);
+  const visibleDecks = useMemo(() => {
+    const searched = filterDecks(decks, query);
+    return onlyMissed ? filterDecksWithMissed(searched, missedByDeck) : searched;
+  }, [decks, query, onlyMissed, missedByDeck]);
   const searching = query.trim() !== "";
+  // QUIZ-26: the polite count also follows the missed-questions filter.
+  const filtering = searching || onlyMissed;
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -119,6 +126,15 @@ export function DeckPicker({
         />
         Shuffle questions and answers
       </label>
+      <label className="toggle toggle-missed" htmlFor={onlyMissedId}>
+        <input
+          id={onlyMissedId}
+          type="checkbox"
+          checked={onlyMissed}
+          onChange={(e) => setOnlyMissed(e.target.checked)}
+        />
+        Only decks with missed questions
+      </label>
 
       <div className="deck-search" role="search">
         <label htmlFor={searchId}>Search decks</label>
@@ -146,13 +162,15 @@ export function DeckPicker({
           ) : null}
         </div>
         <p className="muted small deck-search-count" role="status" aria-live="polite">
-          {searching ? deckSearchCountLabel(visibleDecks.length, decks.length) : ""}
+          {filtering ? deckSearchCountLabel(visibleDecks.length, decks.length) : ""}
         </p>
       </div>
 
       {visibleDecks.length === 0 ? (
         <p className="deck-search-empty">
-          No decks match “{query.trim()}”. Try another title, topic or book.
+          {onlyMissed
+            ? "No decks have missed questions."
+            : "No decks match “" + query.trim() + "”. Try another title, topic or book."}
         </p>
       ) : (
         <div className="deck-groups">

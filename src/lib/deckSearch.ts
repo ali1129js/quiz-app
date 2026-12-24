@@ -24,3 +24,11 @@ export function deckSearchCountLabel(shown: number, total: number): string {
   if (shown === total) return `Showing all ${total} decks`;
   return `${shown} of ${total} decks`;
 }
+
+/** QUIZ-26: keeps only decks whose saved missed list is not empty. Does not mutate the input. */
+export function filterDecksWithMissed<T extends Pick<Deck, "id">>(
+  decks: readonly T[],
+  missedByDeck: Readonly<Record<string, readonly string[] | undefined>>,
+): T[] {
+  return decks.filter((deck) => (missedByDeck[deck.id]?.length ?? 0) > 0);
+}
