@@ -40,6 +40,12 @@ export function DeckPicker({
   );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const clearSearch = () => {
+    setQuery("");
+    searchInputRef.current?.focus();
+  };
   const shuffleId = useId();
   const searchId = useId();
   const backupInputId = useId();
@@ -116,15 +122,29 @@ export function DeckPicker({
 
       <div className="deck-search" role="search">
         <label htmlFor={searchId}>Search decks</label>
-        <input
-          id={searchId}
-          type="search"
-          className="deck-search-input"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Title, topic or book"
-          autoComplete="off"
-        />
+        <div className="deck-search-row">
+          <input
+            ref={searchInputRef}
+            id={searchId}
+            type="search"
+            className="deck-search-input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && query !== "") {
+                e.preventDefault();
+                clearSearch();
+              }
+            }}
+            placeholder="Title, topic or book"
+            autoComplete="off"
+          />
+          {query !== "" ? (
+            <button type="button" className="btn deck-search-clear" onClick={clearSearch}>
+              Clear search
+            </button>
+          ) : null}
+        </div>
         <p className="muted small deck-search-count" role="status" aria-live="polite">
           {searching ? deckSearchCountLabel(visibleDecks.length, decks.length) : ""}
         </p>

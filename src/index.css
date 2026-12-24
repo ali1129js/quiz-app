@@ -783,3 +783,20 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+/* QUIZ-25: search input and Clear search button side by side */
+.deck-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.deck-search-row .deck-search-input {
+  flex: 1 1 12rem;
+  width: auto;
+  min-width: 0;
+}
+.deck-search-clear {
+  flex: 0 0 auto;
+}
