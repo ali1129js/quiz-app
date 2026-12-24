@@ -1,0 +1,26 @@
+import type { Deck } from "../types";
+
+type SearchableDeck = Pick<Deck, "title" | "description" | "book">;
+
+function normalise(text: string): string {
+  return text.trim().toLocaleLowerCase();
+}
+
+/**
+ * QUIZ-24: filter decks whose title, description or book contains every word of the query.
+ * Matching ignores case and surrounding spaces. An empty query returns every deck, in order.
+ */
+export function filterDecks<T extends SearchableDeck>(decks: readonly T[], query: string): T[] {
+  const words = normalise(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [...decks];
+  return decks.filter((deck) => {
+    const haystack = normalise(`${deck.title} ${deck.description} ${deck.book}`);
+    return words.every((word) => haystack.includes(word));
+  });
+}
+
+/** Polite status text for the number of decks a search shows. */
+export function deckSearchCountLabel(shown: number, total: number): string {
+  if (shown === total) return `Showing all ${total} decks`;
+  return `${shown} of ${total} decks`;
+}

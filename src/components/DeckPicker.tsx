@@ -1,8 +1,9 @@
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import type { Deck } from "../types";
 import type { BestScores, MissedByDeck } from "../storage";
 import { groupDecks } from "../decks";
 import { computeDeckProgress, missedSavedLabel } from "../lib/deckProgress";
+import { deckSearchCountLabel, filterDecks } from "../lib/deckSearch";
 
 export interface ResumeOffer {
   deckTitle: string;
@@ -38,9 +39,13 @@ export function DeckPicker({
     null,
   );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [query, setQuery] = useState("");
   const shuffleId = useId();
+  const searchId = useId();
   const backupInputId = useId();
   const progress = computeDeckProgress(decks, best, missedByDeck);
+  const visibleDecks = useMemo(() => filterDecks(decks, query), [decks, query]);
+  const searching = query.trim() !== "";
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -109,44 +114,66 @@ export function DeckPicker({
         Shuffle questions and answers
       </label>
 
-      <div className="deck-groups">
-        {groupDecks(decks).map((group) => (
-          <section key={group.book} className="deck-group" aria-label={group.book}>
-            <h3 className="group-title">{group.book}</h3>
-            <ul className="deck-list">
-              {group.decks.map((deck) => {
-                const b = best[deck.id];
-                const missedCount = missedByDeck[deck.id]?.length ?? 0;
-                return (
-                  <li key={deck.id} className="deck-item">
-                    <button
-                      type="button"
-                      className="deck-card card-3d"
-                      onClick={() => onStart(deck.id, shuffled)}
-                    >
-                      <span className="deck-title">{deck.title}</span>
-                      <span className="deck-desc">{deck.description}</span>
-                      <span className="deck-meta">
-                        {deck.questions.length} questions
-                        {b ? ` · Best: ${b.score}/${b.total}` : ""}
-                      </span>
-                    </button>
-                    {missedCount > 0 && onPracticeMissed ? (
+      <div className="deck-search" role="search">
+        <label htmlFor={searchId}>Search decks</label>
+        <input
+          id={searchId}
+          type="search"
+          className="deck-search-input"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Title, topic or book"
+          autoComplete="off"
+        />
+        <p className="muted small deck-search-count" role="status" aria-live="polite">
+          {searching ? deckSearchCountLabel(visibleDecks.length, decks.length) : ""}
+        </p>
+      </div>
+
+      {visibleDecks.length === 0 ? (
+        <p className="deck-search-empty">
+          No decks match “{query.trim()}”. Try another title, topic or book.
+        </p>
+      ) : (
+        <div className="deck-groups">
+          {groupDecks(visibleDecks).map((group) => (
+            <section key={group.book} className="deck-group" aria-label={group.book}>
+              <h3 className="group-title">{group.book}</h3>
+              <ul className="deck-list">
+                {group.decks.map((deck) => {
+                  const b = best[deck.id];
+                  const missedCount = missedByDeck[deck.id]?.length ?? 0;
+                  return (
+                    <li key={deck.id} className="deck-item">
                       <button
                         type="button"
-                        className="btn practice-missed"
-                        onClick={() => onPracticeMissed(deck.id, shuffled)}
+                        className="deck-card card-3d"
+                        onClick={() => onStart(deck.id, shuffled)}
                       >
-                        Practice missed ({missedCount})
+                        <span className="deck-title">{deck.title}</span>
+                        <span className="deck-desc">{deck.description}</span>
+                        <span className="deck-meta">
+                          {deck.questions.length} questions
+                          {b ? ` · Best: ${b.score}/${b.total}` : ""}
+                        </span>
                       </button>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+                      {missedCount > 0 && onPracticeMissed ? (
+                        <button
+                          type="button"
+                          className="btn practice-missed"
+                          onClick={() => onPracticeMissed(deck.id, shuffled)}
+                        >
+                          Practice missed ({missedCount})
+                        </button>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
       {onExportBackup || onImportBackup ? (
         <section className="backup-panel" aria-label="Progress backup">
           <h3 className="group-title">Backup progress</h3>

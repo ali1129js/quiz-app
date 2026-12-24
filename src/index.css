@@ -749,3 +749,37 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+/* QUIZ-24: search box on the deck picker */
+.deck-search {
+  display: grid;
+  grid-template-columns: auto minmax(0, 28rem) 1fr;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+.deck-search label {
+  font-weight: 600;
+}
+.deck-search-input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--control-border, var(--surface-2));
+  border-radius: 0.5rem;
+}
+.deck-search-count {
+  margin: 0;
+}
+.deck-search-empty {
+  padding: 1rem;
+  border: 2px dashed var(--card-border);
+  border-radius: 0.5rem;
+}
+@media (max-width: 640px) {
+  .deck-search {
+    grid-template-columns: 1fr;
+  }
+}
