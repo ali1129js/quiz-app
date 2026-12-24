@@ -3,7 +3,12 @@ import type { Deck } from "../types";
 import type { BestScores, MissedByDeck } from "../storage";
 import { groupDecks } from "../decks";
 import { computeDeckProgress, missedSavedLabel } from "../lib/deckProgress";
-import { deckSearchCountLabel, filterDecks, filterDecksWithMissed } from "../lib/deckSearch";
+import {
+  deckSearchCountLabel,
+  filterDecks,
+  filterDecksNotTried,
+  filterDecksWithMissed,
+} from "../lib/deckSearch";
 
 export interface ResumeOffer {
   deckTitle: string;
@@ -42,6 +47,8 @@ export function DeckPicker({
   const [query, setQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [onlyMissed, setOnlyMissed] = useState(false);
+  // QUIZ-28: not saved; resets when the picker mounts.
+  const [onlyNotTried, setOnlyNotTried] = useState(false);
 
   const clearSearch = () => {
     setQuery("");
@@ -50,15 +57,20 @@ export function DeckPicker({
   const shuffleId = useId();
   const searchId = useId();
   const onlyMissedId = useId();
+  const onlyNotTriedId = useId();
   const backupInputId = useId();
   const progress = computeDeckProgress(decks, best, missedByDeck);
   const visibleDecks = useMemo(() => {
     const searched = filterDecks(decks, query);
-    return onlyMissed ? filterDecksWithMissed(searched, missedByDeck) : searched;
-  }, [decks, query, onlyMissed, missedByDeck]);
+    const withoutMissedFilter = onlyMissed
+      ? filterDecksWithMissed(searched, missedByDeck)
+      : searched;
+    return onlyNotTried ? filterDecksNotTried(withoutMissedFilter, best) : withoutMissedFilter;
+  }, [decks, query, onlyMissed, onlyNotTried, missedByDeck, best]);
   const searching = query.trim() !== "";
   // QUIZ-26: the polite count also follows the missed-questions filter.
-  const filtering = searching || onlyMissed;
+  // QUIZ-28: the polite count also follows the not-tried filter.
+  const filtering = searching || onlyMissed || onlyNotTried;
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -135,6 +147,15 @@ export function DeckPicker({
         />
         Only decks with missed questions
       </label>
+      <label className="toggle toggle-not-tried" htmlFor={onlyNotTriedId}>
+        <input
+          id={onlyNotTriedId}
+          type="checkbox"
+          checked={onlyNotTried}
+          onChange={(e) => setOnlyNotTried(e.target.checked)}
+        />
+        Only decks not tried yet
+      </label>
 
       <div className="deck-search" role="search">
         <label htmlFor={searchId}>Search decks</label>
@@ -168,9 +189,11 @@ export function DeckPicker({
 
       {visibleDecks.length === 0 ? (
         <p className="deck-search-empty">
-          {onlyMissed
-            ? "No decks have missed questions."
-            : "No decks match “" + query.trim() + "”. Try another title, topic or book."}
+          {onlyNotTried
+            ? "You have tried every deck."
+            : onlyMissed
+              ? "No decks have missed questions."
+              : "No decks match “" + query.trim() + "”. Try another title, topic or book."}
         </p>
       ) : (
         <div className="deck-groups">

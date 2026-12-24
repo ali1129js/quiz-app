@@ -32,3 +32,11 @@ export function filterDecksWithMissed<T extends Pick<Deck, "id">>(
 ): T[] {
   return decks.filter((deck) => (missedByDeck[deck.id]?.length ?? 0) > 0);
 }
+
+/** QUIZ-28: keeps only decks with no saved best score (never finished). Does not mutate the input. */
+export function filterDecksNotTried<T extends Pick<Deck, "id">>(
+  decks: readonly T[],
+  best: Readonly<Record<string, unknown>>,
+): T[] {
+  return decks.filter((deck) => best[deck.id] === undefined);
+}
