@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { copyResultText, downloadResultMarkdown, formatResultText } from "../lib/resultText";
+import {
+  copyResultText,
+  downloadResultMarkdown,
+  formatResultText,
+  resultMarkdown,
+} from "../lib/resultText";
 import { downloadResultsCsv } from "../lib/resultsCsv";
 import { buildMissedReview, reviewSummaryLabel, yourAnswerLabel } from "../lib/missedQuestions";
 import { computeResultStats } from "../lib/resultStats";
@@ -31,9 +36,13 @@ export function Results({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
+  // QUIZ-27: separate state for copying the Markdown version of the result.
+  const [mdCopyState, setMdCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const mdTimerRef = useRef<number | null>(null);
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      if (mdTimerRef.current !== null) window.clearTimeout(mdTimerRef.current);
     };
   }, []);
   useEffect(() => headingRef.current?.focus(), []);
@@ -43,6 +52,15 @@ export function Results({
   const pct = Math.round((s / total) * 100);
   const review = buildMissedReview(questions, answers);
   const stats = computeResultStats(questions, answers);
+
+  // QUIZ-27: copy exactly the Markdown that Download .md saves for this result.
+  function handleCopyMarkdown() {
+    void copyResultText(resultMarkdown({ deck, questions, answers })).then((ok) => {
+      setMdCopyState(ok ? "copied" : "failed");
+      if (mdTimerRef.current !== null) window.clearTimeout(mdTimerRef.current);
+      mdTimerRef.current = window.setTimeout(() => setMdCopyState("idle"), 2000);
+    });
+  }
 
   return (
     <section className="card card-3d results" aria-labelledby="results-title">
@@ -128,6 +146,9 @@ export function Results({
         >
           {copied ? "Copied" : "Copy result"}
         </button>
+        <button type="button" className="btn" onClick={handleCopyMarkdown}>
+          {mdCopyState === "copied" ? "Copied" : "Copy as Markdown"}
+        </button>
         <button
           type="button"
           className="btn"
@@ -146,7 +167,13 @@ export function Results({
           Print
         </button>
         <span className="visually-hidden" role="status" aria-live="polite">
-          {copied ? "Result copied to clipboard" : ""}
+          {mdCopyState === "copied"
+            ? "Result Markdown copied to clipboard"
+            : mdCopyState === "failed"
+              ? "Could not copy the result Markdown"
+              : copied
+                ? "Result copied to clipboard"
+                : ""}
         </span>
         {review.length > 0 && onPracticeMissed ? (
           <button type="button" className="btn primary" onClick={onPracticeMissed}>
