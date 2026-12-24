@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import type { Deck } from "../types";
 import type { BestScores, MissedByDeck } from "../storage";
 import { groupDecks } from "../decks";
+import { computeDeckProgress, missedSavedLabel } from "../lib/deckProgress";
 
 export interface ResumeOffer {
   deckTitle: string;
@@ -39,6 +40,7 @@ export function DeckPicker({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const shuffleId = useId();
   const backupInputId = useId();
+  const progress = computeDeckProgress(decks, best, missedByDeck);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -65,6 +67,25 @@ export function DeckPicker({
       <p className="muted">
         Test your understanding of core JavaScript concepts. Every answer comes with an explanation.
       </p>
+
+      <dl className="deck-progress" aria-label="Overall progress">
+        <div>
+          <dt>Decks with a best score</dt>
+          <dd>
+            {progress.withBest} of {progress.totalDecks}
+          </dd>
+        </div>
+        <div>
+          <dt>Decks at 100%</dt>
+          <dd>
+            {progress.perfect} of {progress.totalDecks}
+          </dd>
+        </div>
+        <div>
+          <dt>Missed for practice</dt>
+          <dd>{missedSavedLabel(progress.missedSaved)}</dd>
+        </div>
+      </dl>
 
       {resume && onResume ? (
         <div className="resume" role="region" aria-label="Unfinished quiz">
