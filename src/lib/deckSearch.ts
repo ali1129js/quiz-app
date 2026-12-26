@@ -40,3 +40,17 @@ export function filterDecksNotTried<T extends Pick<Deck, "id">>(
 ): T[] {
   return decks.filter((deck) => best[deck.id] === undefined);
 }
+
+/**
+ * QUIZ-29: keeps decks with no saved best score or a best score below 100%.
+ * Does not mutate the input.
+ */
+export function filterDecksNotPerfect<T extends Pick<Deck, "id">>(
+  decks: readonly T[],
+  best: Readonly<Record<string, { score: number; total: number } | undefined>>,
+): T[] {
+  return decks.filter((deck) => {
+    const b = best[deck.id];
+    return b === undefined || b.score < b.total;
+  });
+}

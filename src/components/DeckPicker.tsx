@@ -6,6 +6,7 @@ import { computeDeckProgress, missedSavedLabel } from "../lib/deckProgress";
 import {
   deckSearchCountLabel,
   filterDecks,
+  filterDecksNotPerfect,
   filterDecksNotTried,
   filterDecksWithMissed,
 } from "../lib/deckSearch";
@@ -49,6 +50,8 @@ export function DeckPicker({
   const [onlyMissed, setOnlyMissed] = useState(false);
   // QUIZ-28: not saved; resets when the picker mounts.
   const [onlyNotTried, setOnlyNotTried] = useState(false);
+  // QUIZ-29: not saved; resets when the picker mounts.
+  const [onlyNotPerfect, setOnlyNotPerfect] = useState(false);
 
   const clearSearch = () => {
     setQuery("");
@@ -58,6 +61,7 @@ export function DeckPicker({
   const searchId = useId();
   const onlyMissedId = useId();
   const onlyNotTriedId = useId();
+  const onlyNotPerfectId = useId();
   const backupInputId = useId();
   const progress = computeDeckProgress(decks, best, missedByDeck);
   const visibleDecks = useMemo(() => {
@@ -65,12 +69,18 @@ export function DeckPicker({
     const withoutMissedFilter = onlyMissed
       ? filterDecksWithMissed(searched, missedByDeck)
       : searched;
-    return onlyNotTried ? filterDecksNotTried(withoutMissedFilter, best) : withoutMissedFilter;
-  }, [decks, query, onlyMissed, onlyNotTried, missedByDeck, best]);
+    const withoutNotTriedFilter = onlyNotTried
+      ? filterDecksNotTried(withoutMissedFilter, best)
+      : withoutMissedFilter;
+    return onlyNotPerfect
+      ? filterDecksNotPerfect(withoutNotTriedFilter, best)
+      : withoutNotTriedFilter;
+  }, [decks, query, onlyMissed, onlyNotTried, onlyNotPerfect, missedByDeck, best]);
   const searching = query.trim() !== "";
   // QUIZ-26: the polite count also follows the missed-questions filter.
   // QUIZ-28: the polite count also follows the not-tried filter.
-  const filtering = searching || onlyMissed || onlyNotTried;
+  // QUIZ-29: the polite count also follows the not-at-100% filter.
+  const filtering = searching || onlyMissed || onlyNotTried || onlyNotPerfect;
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -156,6 +166,15 @@ export function DeckPicker({
         />
         Only decks not tried yet
       </label>
+      <label className="toggle toggle-not-perfect" htmlFor={onlyNotPerfectId}>
+        <input
+          id={onlyNotPerfectId}
+          type="checkbox"
+          checked={onlyNotPerfect}
+          onChange={(e) => setOnlyNotPerfect(e.target.checked)}
+        />
+        Only decks not at 100%
+      </label>
 
       <div className="deck-search" role="search">
         <label htmlFor={searchId}>Search decks</label>
@@ -193,7 +212,9 @@ export function DeckPicker({
             ? "You have tried every deck."
             : onlyMissed
               ? "No decks have missed questions."
-              : "No decks match “" + query.trim() + "”. Try another title, topic or book."}
+              : onlyNotPerfect && !searching
+                ? "Every deck is at 100%."
+                : "No decks match “" + query.trim() + "”. Try another title, topic or book."}
         </p>
       ) : (
         <div className="deck-groups">
